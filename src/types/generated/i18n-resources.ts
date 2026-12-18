@@ -566,9 +566,10 @@ export interface TranslationResources {
           toggleChain: string
         }
         chain: {
+          clearUnused: string
+          confirmClear: string
           confirmEnable: string
-          connectFailed: string
-          disconnectFailed: string
+          disconnectAll: string
           duplicateNode: string
           empty: string
           entryNode: string
@@ -578,6 +579,9 @@ export interface TranslationResources {
           keepDisabled: string
           minimumNodes: string
           minimumNodesHint: string
+          overview: string
+          saved: string
+          unavailable: string
           warning: string
         }
         empty: {
@@ -885,6 +889,7 @@ export interface TranslationResources {
             alreadyLatestVersion: string
             changeFailed: string
             changeSuccess: string
+            coreFallback: string
             geoDataUpdated: string
             restartSuccess: string
             versionUpdated: string
@@ -986,6 +991,11 @@ export interface TranslationResources {
           }
         }
         clashCore: {
+          download: {
+            confirm: string
+            message: string
+            title: string
+          }
           variants: {
             alpha: string
             release: string
