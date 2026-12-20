@@ -1,6 +1,6 @@
 [package]
 name = "clash-verge"
-version = "2.6.1"
+version = "2.6.2"
 description = "clash verge"
 authors = ["zzzgydi", "Tunglies", "wonfen", "MystiPanda"]
 license = "GPL-3.0-only"
@@ -158,6 +158,9 @@ windows = { version = "0.101.0", features = [
   "Win32_System_Variant",
 ] }
 windows-sys.workspace = true
+# ShopUpUp: intercept clash:// links from the embedded panel (versions must match wry's).
+webview2-com = "0.39.1"
+windows-core-062 = { package = "windows-core", version = "0.62.2" }
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-autostart = "2.7.0"

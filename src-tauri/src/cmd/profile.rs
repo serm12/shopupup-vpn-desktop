@@ -71,6 +71,22 @@ pub async fn enhance_profiles() -> CmdResult<ValidationOutcome> {
 #[tracing::instrument(skip_all, level = "info", fields(url = %help::mask_url(&url), uid = tracing::field::Empty))]
 #[specta::specta]
 pub async fn import_profile(url: std::string::String, option: Option<PrfOption>) -> CmdResult {
+    // ShopUpUp: importing an already-imported subscription refreshes it instead of adding a duplicate.
+    if let Some(uid) = profiles::find_remote_profile_by_url(&url).await {
+        logging!(info, Type::Cmd, "[导入订阅] 订阅已存在，改为更新: {uid}");
+        tracing::Span::current().record("uid", tracing::field::display(&uid));
+        return match feat::update_profile(&uid, option.as_ref(), true).await {
+            Ok(()) => {
+                handle::Handle::notify_profile_changed(&uid);
+                Ok(())
+            }
+            Err(e) => {
+                logging!(error, Type::Cmd, "[导入订阅] 更新已有订阅失败: {e:#}");
+                Err(coded_error("PROFILE_IMPORT_FAILED", profile_import_error(&e)))
+            }
+        };
+    }
+
     let item = &mut match build_remote_profile(&url, None, None, option.as_ref()).await {
         Ok(it) => it,
         Err(e) => {

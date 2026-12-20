@@ -21,6 +21,8 @@ use clash_verge_logging::{Type, logging, logging_error};
 
 #[cfg(target_os = "macos")]
 pub mod dns;
+#[cfg(windows)]
+mod external_scheme;
 mod scheme;
 pub(crate) mod window;
 mod window_script;

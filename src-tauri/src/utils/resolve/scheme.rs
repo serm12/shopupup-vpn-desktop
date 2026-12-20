@@ -6,6 +6,7 @@ use tristr::alias::String;
 use crate::{
     config::{Config, PrfItem, build_remote_profile, profiles},
     core::{CoreManager, handle, timer::Timer},
+    feat,
     utils::help,
 };
 use clash_verge_logging::{Type, logging, logging_error};
@@ -41,6 +42,17 @@ pub(super) async fn resolve_scheme(param: &str) -> Result<()> {
 }
 
 async fn import_subscription(url: &str, name: Option<&String>) {
+    // ShopUpUp: the same subscription link refreshes the existing profile instead of duplicating it.
+    if let Some(uid) = profiles::find_remote_profile_by_url(url).await {
+        logging!(info, Type::Config, "deep link subscription already exists, updating: {uid}");
+        if feat::update_profile(&uid, None, true).await.is_ok() {
+            handle::Handle::notice(NoticeStatus::ImportSubUrlOk, "");
+            handle::Handle::refresh_verge();
+            handle::Handle::notify_profile_changed(&uid);
+        }
+        return;
+    }
+
     let had_current_profile = {
         let profiles = Config::profiles().await;
         profiles.latest_arc().current.is_some()

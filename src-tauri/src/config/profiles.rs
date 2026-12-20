@@ -253,6 +253,48 @@ where
         .await
 }
 
+/// ShopUpUp: normalize a subscription URL for duplicate detection.
+/// Ignores surrounding whitespace, the fragment, a trailing slash and the
+/// client hint `flag` query parameter that panels append per client.
+pub(crate) fn normalize_subscription_url(url: &str) -> std::string::String {
+    let trimmed = url.trim();
+    let Ok(mut parsed) = tauri::Url::parse(trimmed) else {
+        return trimmed.trim_end_matches('/').to_owned();
+    };
+
+    let pairs: Vec<(std::string::String, std::string::String)> = parsed
+        .query_pairs()
+        .filter(|(key, _)| key != "flag")
+        .map(|(key, value)| (key.into_owned(), value.into_owned()))
+        .collect();
+    if pairs.is_empty() {
+        parsed.set_query(None);
+    } else {
+        parsed.query_pairs_mut().clear().extend_pairs(pairs);
+    }
+    parsed.set_fragment(None);
+
+    parsed.as_str().trim_end_matches('/').to_owned()
+}
+
+/// ShopUpUp: return the uid of an existing remote profile with the same subscription URL.
+pub(crate) async fn find_remote_profile_by_url(url: &str) -> Option<String> {
+    let target = normalize_subscription_url(url);
+    let profiles = Config::profiles().await;
+    let data = profiles.latest_arc();
+    data.items
+        .iter()
+        .flatten()
+        .find(|item| {
+            item.itype.as_deref() == Some("remote")
+                && item
+                    .url
+                    .as_deref()
+                    .is_some_and(|existing| normalize_subscription_url(existing) == target)
+        })
+        .and_then(|item| item.uid.clone())
+}
+
 pub(crate) async fn append_profile(item: &mut PrfItem) -> Result<()> {
     let profiles = Config::profiles().await;
     append_to_profile_index(&profiles, item).await
